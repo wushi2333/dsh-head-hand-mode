@@ -1,0 +1,140 @@
+/* Brain-hands dual-view styles (compiled by the client bundle's CSS-modules pipeline). */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.empty {
+  padding: 24px 16px;
+  color: var(--color-text-muted, #8a8f98);
+  text-align: center;
+}
+
+/* ── BrainView ─────────────────────────────────────────────── */
+
+.brainTask {
+  border-left: 3px solid var(--color-accent, #4f7cff);
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.brainTaskLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent, #4f7cff);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.brainIcon {
+  font-size: 13px;
+}
+
+.brainMessage {
+  border: 1px solid var(--color-border, #e3e5ea);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.brainMessageLabel {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #8a8f98);
+  margin-bottom: 4px;
+}
+
+.brain-done {
+  border-color: var(--color-success, #2f9e6e);
+}
+
+/* ── HandsView ────────────────────────────────────────────── */
+
+.handsMessage {
+  border: 1px solid var(--color-border, #e3e5ea);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.handsMessageLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #8a8f98);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.handsIcon {
+  font-size: 12px;
+}
+
+.toolRow {
+  border: 1px solid var(--color-border, #e3e5ea);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.toolError {
+  border-color: var(--color-danger, #d64545);
+}
+
+.toolHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolName {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-weight: 600;
+}
+
+.toolSeq {
+  color: var(--color-text-muted, #8a8f98);
+  font-size: 11px;
+}
+
+.errorBadge {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--color-danger, #d64545);
+}
+
+.args {
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: var(--color-text-muted, #8a8f98);
+}
+
+.result {
+  margin: 0;
+  padding: 8px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
