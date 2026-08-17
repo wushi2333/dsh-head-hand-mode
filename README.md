@@ -6,59 +6,80 @@
 
 ---
 
-## 安装与使用（快速开始）
+## 安装与使用（AI 可执行指南）
 
-### 前置要求
+> 本插件通过 dsh 的 **agent-presets** 机制安装：一个目录 + 一份 `agent.cordis.yml`。
+> dsh 会在启动时自动发现 `~/.dsh/.agent-presets/<id>/` 下的预设，无需改官方代码。
 
-- [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（web 或 headless 部署）
-- DeepSeek 官方 API key（配置在 `~/.dsh/.credentials.yaml` 或环境变量 `DEEPSEEK_API_KEY`，插件经 dsh 凭证服务读取）
-
-### 安装（核心闭环，1 分钟）
+### 0. 前置检查（先验证环境）
 
 ```bash
-# 拷贝 preset 到 dsh 的用户预设目录
-mkdir -p ~/.dsh/.agent-presets
-cp -r brain-hands ~/.dsh/.agent-presets/brain-hands
+# 确认 dsh 已部署（任意其一可执行）
+which dsh || ls ~/.dsh/profiles/          # Linux/macOS
+where dsh 2>nul || dir %USERPROFILE%\.dsh\profiles   # Windows
+
+# 确认 DeepSeek API key 已配置（二选一）
+echo $DEEPSEEK_API_KEY                     # 环境变量
+cat ~/.dsh/.credentials.yaml               # 凭证文件, 格式: DEEPSEEK_API_KEY: sk-xxx
 ```
 
-### 使用
+### 1. 安装（复制 preset 目录）
 
-**方式 A：会话内选择（推荐）**
+```bash
+# Linux/macOS
+mkdir -p ~/.dsh/.agent-presets
+cp -r ./brain-hands ~/.dsh/.agent-presets/brain-hands
 
-1. 启动 dsh web（`pnpm dsh web` → http://127.0.0.1:3080）
-2. 新建会话 → 预设选择器选 **brain-hands**
-3. 选择工作区 → 发送任务
+# Windows (PowerShell)
+New-Item -ItemType Directory -Force ~/.dsh/.agent-presets | Out-Null
+Copy-Item -Recurse ./brain-hands ~/.dsh/.agent-presets/brain-hands
+```
 
-**方式 B：设为默认预设**
+### 2. 配置默认预设（可选）
 
 ```yaml
-# ~/.dsh/settings.yaml
+# 编辑 ~/.dsh/settings.yaml, 确保包含:
 agent-presets:
   default: brain-hands
 ```
 
-### 使用流程（发一条消息后自动发生）
+### 3. 验证安装（AI 应确认以下全部通过）
 
+```bash
+# a) 预设被发现: 启动 dsh web 后, 新会话的预设选择器出现 "brain-hands"
+pnpm dsh web   # http://127.0.0.1:3080
+
+# b) 配置有效性: 重启 dsh 后无 "failed to mount"/"invalid plugin" 错误
+# c) 凭证可达: 会话发送任务后, 大脑视图出现 [brain:progress] 消息
+#    (若出现 "[brain-orchestrator] no brain API key" 表示凭证未配置)
 ```
-你发任务 → 大脑（官方 API 零注入）先规划 → 指令注入手脚
-→ 手脚执行（工具调用）→ 结果回大脑 → 迭代直到 [DONE]
+
+### 4. 使用
+
+1. web 新建会话 → 预设选 **brain-hands** → 选择工作区
+2. 发送任务（如 "修复这个仓库的测试"）
+3. 观察：大脑先规划（🧠 思维链可展开）→ 手脚执行（"执行"标签看工具轨迹）→ 直到大脑输出 [DONE]
+
+### 5. 关键配置（`brain-hands/agent.cordis.yml` 的 `config` 段）
+
+```yaml
+config:
+  brainModel: deepseek-v4-pro     # 大脑模型
+  brainApiKeyEnv: DEEPSEEK_API_KEY  # 大脑凭证名 (env > .credentials.yaml > .env)
+  reasoningEffort: max            # 大脑思考强度 (留空=不发送)
+  maxRounds: 0                    # 最大轮数 (0=无限, 由大脑 [DONE] 终止)
+  reviewEverySteps: 30            # 手脚每 N 步强制回大脑审查 (0=关闭)
+  brainBaseUrl: https://api.deepseek.com  # 大脑 API 地址 (可换中转)
 ```
 
-- **大脑视图**：主界面显示大脑对话（🧠 可展开看思维链）
-- **执行视图**：切换标签看工具轨迹
-- **大脑历史**：持久化在 `~/.dsh/storages/brain-orchestrator/`，中断可续
+### 6. 故障排查
 
-### 关键配置（`brain-hands/agent.cordis.yml`）
-
-| 参数 | 默认 | 说明 |
+| 症状 | 原因 | 处理 |
 |---|---|---|
-| `maxRounds` | 0 | 最大指令轮数（0 = 无限，由大脑 `[DONE]` 终止） |
-| `reviewEverySteps` | 30 | 长任务步进审查：手脚每 N 步强制回大脑（0 = 关闭） |
-| `brainModel` | deepseek-v4-pro | 大脑模型 |
-| `reasoningEffort` | max | 大脑思考强度（留空 = 不发送） |
-| `brainApiKeyEnv` | DEEPSEEK_API_KEY | 大脑凭证名（env > .credentials.yaml > .env） |
-
-> 完整安装说明（含 web 双视图 client 包）见下文 [安装](#安装) 章节。
+| 会话无 [brain:*] 消息 | 预设未挂载或 phase 卡住 | 确认预设已选、`enabled: true` |
+| `no brain API key` | 凭证未配置 | 配置环境变量或 `.credentials.yaml` |
+| hands 的 bash/python 失败 | Windows 沙箱临时目录不可写 | 会话中执行 `$env:TMP='<工作区>/.tmp'; $env:TEMP='<工作区>/.tmp'` |
+| 大脑指令是 `<DSML>` 格式 | 大脑被工具日志污染 | 检查 buildReport 是否含工具调用原文（见"缺陷"） |
 
 ---
 
@@ -148,37 +169,38 @@ agent-presets:
 
 ---
 
-## 安装
+## web 双视图 client 包（可选扩展）
 
-### 方式一：agent preset（核心闭环，纯服务端）
+核心闭环（大脑-手脚）不依赖此包；双视图（大脑对话/工具轨迹）需要浏览器端 client 包。
 
-```bash
-# 1. 拷贝到 dsh 的用户预设目录
-mkdir -p ~/.dsh/.agent-presets
-cp -r brain-hands ~/.dsh/.agent-presets/brain-hands
-
-# 2. web 模式：新建会话 → 预设选择 "brain-hands"
-#    或 headless/web profile 设置默认：settings.yaml → agent-presets.default: brain-hands
-```
-
-依赖：DeepSeek 官方 API key（`~/.dsh/.credentials.yaml` 或 `DEEPSEEK_API_KEY` 环境变量，经 dsh 凭证服务读取）。
-
-### 方式二：web 双视图（可选，浏览器端）
+### 构建（在 dsh 源码仓库内）
 
 ```bash
-# 需要从 dsh 源码仓库构建 client 包：
 cd packages/client/brain-hands
-pnpm install && pnpm build    # 产出 lib/client.js
-
-# 挂载（用户级 profile patch，不改官方 bundle）：
-# ~/.dsh/profiles/web/cordis.patch.yml:
-#   - insert:
-#       - id: brain-hands-client
-#         name: '@deepseek-ai/dsh-client-brain-hands'
-# 并在 profile 的 node_modules 中链接/安装该包（见 dsh agent-presets 文档）
+pnpm install && pnpm build    # 产出 lib/client.js (浏览器 bundle)
 ```
 
-双视图：主视图显示大脑对话（🧠 思维链折叠），"执行"视图显示工具轨迹。
+### 挂载（用户级, 不改官方 bundle）
+
+```yaml
+# 编辑 ~/.dsh/profiles/web/cordis.patch.yml:
+- insert:
+    - id: brain-hands-client
+      name: '@deepseek-ai/dsh-client-brain-hands'
+```
+
+```bash
+# 让 web profile 能解析该包 (包名级链接到构建好的包目录):
+# Windows (PowerShell):
+New-Item -ItemType Directory -Force ~/.dsh/profiles/web/node_modules/@deepseek-ai | Out-Null
+New-Item -ItemType Junction -Path ~/.dsh/profiles/web/node_modules/@deepseek-ai/dsh-client-brain-hands -Target <构建好的包路径>
+# Linux/macOS:
+ln -s <构建好的包路径> ~/.dsh/profiles/web/node_modules/@deepseek-ai/dsh-client-brain-hands
+
+# 重启 web 后, 会话顶部出现 "大脑"/"执行" 视图标签
+```
+
+> 包内 `package.json` 含 `"dsh": {"client": {...}}` 声明——dsh 的 modules 系统扫描此字段发现浏览器 bundle。
 
 ---
 
