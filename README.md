@@ -6,6 +6,62 @@
 
 ---
 
+## 安装与使用（快速开始）
+
+### 前置要求
+
+- [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（web 或 headless 部署）
+- DeepSeek 官方 API key（配置在 `~/.dsh/.credentials.yaml` 或环境变量 `DEEPSEEK_API_KEY`，插件经 dsh 凭证服务读取）
+
+### 安装（核心闭环，1 分钟）
+
+```bash
+# 拷贝 preset 到 dsh 的用户预设目录
+mkdir -p ~/.dsh/.agent-presets
+cp -r brain-hands ~/.dsh/.agent-presets/brain-hands
+```
+
+### 使用
+
+**方式 A：会话内选择（推荐）**
+
+1. 启动 dsh web（`pnpm dsh web` → http://127.0.0.1:3080）
+2. 新建会话 → 预设选择器选 **brain-hands**
+3. 选择工作区 → 发送任务
+
+**方式 B：设为默认预设**
+
+```yaml
+# ~/.dsh/settings.yaml
+agent-presets:
+  default: brain-hands
+```
+
+### 使用流程（发一条消息后自动发生）
+
+```
+你发任务 → 大脑（官方 API 零注入）先规划 → 指令注入手脚
+→ 手脚执行（工具调用）→ 结果回大脑 → 迭代直到 [DONE]
+```
+
+- **大脑视图**：主界面显示大脑对话（🧠 可展开看思维链）
+- **执行视图**：切换标签看工具轨迹
+- **大脑历史**：持久化在 `~/.dsh/storages/brain-orchestrator/`，中断可续
+
+### 关键配置（`brain-hands/agent.cordis.yml`）
+
+| 参数 | 默认 | 说明 |
+|---|---|---|
+| `maxRounds` | 0 | 最大指令轮数（0 = 无限，由大脑 `[DONE]` 终止） |
+| `reviewEverySteps` | 30 | 长任务步进审查：手脚每 N 步强制回大脑（0 = 关闭） |
+| `brainModel` | deepseek-v4-pro | 大脑模型 |
+| `reasoningEffort` | max | 大脑思考强度（留空 = 不发送） |
+| `brainApiKeyEnv` | DEEPSEEK_API_KEY | 大脑凭证名（env > .credentials.yaml > .env） |
+
+> 完整安装说明（含 web 双视图 client 包）见下文 [安装](#安装) 章节。
+
+---
+
 ## 结论（如实）
 
 本项目回答一个问题：**能否在 dsh 里把"规划大脑"和"执行手脚"分离，并保持模型的 RL 原生思维链稳定？**
